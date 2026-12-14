@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151a23">
+  <title>SHOGI LAB — やねうら王 WASM実験</title>
+  <link rel="stylesheet" href="./style.css">
+  <!-- GitHub PagesでもCOOP/COEPを有効化するため、同じフォルダーに置く -->
+  <script src="./coi-serviceworker.js"></script>
+  <script defer src="./engine-adapter.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">SHOGI LAB / ENGINE TEST</p>
+      <h1>やねうら王 <span>WASM</span></h1>
+      <p class="lead">スマホのブラウザで将棋エンジンを動かすための独立テストページ。</p>
+    </header>
+
+    <section class="panel environment">
+      <div class="section-title"><h2>動作環境</h2><span id="environment-state" class="pill">確認中</span></div>
+      <div class="checks">
+        <div><span>HTTPS / Secure Context</span><strong id="secure-state">確認中</strong></div>
+        <div><span>Cross-Origin Isolation</span><strong id="isolation-state">確認中</strong></div>
+        <div><span>SharedArrayBuffer</span><strong id="sab-state">確認中</strong></div>
+        <div><span>WebAssembly SIMD</span><strong id="simd-state">確認中</strong></div>
+      </div>
+      <p class="hint">初回アクセス時はService Workerの登録後にページが一度自動更新されることがあります。</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>エンジン起動</h2><span id="engine-state" class="pill muted">未起動</span></div>
+      <div class="controls">
+        <label>ハッシュメモリ
+          <select id="hash-size">
+            <option value="16">16 MB（軽量）</option>
+            <option value="32" selected>32 MB（標準）</option>
+            <option value="64">64 MB（余裕がある端末向け）</option>
+          </select>
+        </label>
+        <label>スレッド数
+          <select id="threads">
+            <option value="1" selected>1（スマホ推奨）</option>
+            <option value="2">2（端末に余裕がある場合）</option>
+          </select>
+        </label>
+      </div>
+      <button id="start-engine" class="primary">エンジンを起動</button>
+      <p class="hint">最初はハッシュ16〜32MB・1スレッドがおすすめ。端末が熱くなったり、画面が重くなったりしたら思考時間を短くしてね。</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>局面を解析</h2><span id="search-state" class="pill muted">待機中</span></div>
+      <label>USI局面コマンド
+        <textarea id="position-command" rows="3" spellcheck="false">position startpos</textarea>
+      </label>
+      <p class="hint">例：<code>position startpos moves 7g7f 3c3d</code>。SFEN局面なら <code>position sfen ...</code> も指定できるよ。</p>
+      <label>思考時間
+        <select id="think-time">
+          <option value="300">0.3秒（動作確認）</option>
+          <option value="800" selected>0.8秒（標準）</option>
+          <option value="1500">1.5秒</option>
+          <option value="3000">3秒（端末負荷に注意）</option>
+        </select>
+      </label>
+      <div class="button-row">
+        <button id="analyze" disabled>この局面を解析</button>
+        <button id="stop" class="secondary" disabled>停止</button>
+      </div>
+      <div class="result-box">
+        <div class="result-label">最善手</div>
+        <div id="bestmove" class="bestmove">—</div>
+        <div id="latest-info" class="latest-info">エンジン起動後に解析できるよ。</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>エンジンログ</h2><button id="clear-log" class="text-button">消去</button></div>
+      <pre id="engine-log" aria-live="polite">この欄にUSI通信ログが表示されます。</pre>
+    </section>
+
+    <footer>
+      <p>このページはエンジン接続の実験用。まだSHOGI LAB本体の対局AIは変更しません。</p>
+      <p><a href="https://github.com/usumerican/yaneuraou-suisho-petite" target="_blank" rel="noopener">エンジン配布元</a> · <a href="https://github.com/gzuidhof/coi-serviceworker" target="_blank" rel="noopener">COI Service Worker</a></p>
+    </footer>
+  </main>
+</body>
+</html>
